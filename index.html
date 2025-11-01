@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infográfico: Jornada Política Recife 2026</title>
+    <!-- Importa a fonte Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Reset Básico e Configuração Principal --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body, html {
+            width: 600px;
+            height: 600px;
+            overflow: hidden;
+            background-color: #010a1a;
+        }
+
+        .infographic-wrapper {
+            width: 600px;
+            height: 600px;
+            background: linear-gradient(180deg, #010a1a 0%, #021e40 100%);
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Palco Vivo (Estrelas) --- */
+        #stars-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            will-change: transform, opacity;
+        }
+
+        /* --- Conteúdo (Header, Zonas) --- */
+        .content {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        /* --- Cabeçalho --- */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px; /* Mais espaço */
+        }
+
+        .header-text h1 {
+            font-size: 24px;
+            font-weight: 900;
+            line-height: 1.2;
+            max-width: 420px;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .logo-jamildo {
+            width: 130px;
+            height: auto;
+            onerror: "this.src='https://placehold.co/130x40/010a1a/FFFFFF?text=Jamildo'; this.onerror=null;";
+        }
+        
+        /* --- Estrutura de Zonas --- */
+        
+        /* Zona de Destino (Topo) */
+        .destination-zones {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 5;
+        }
+        
+        .zone {
+            background: rgba(0, 0, 0, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 10px;
+        }
+        
+        .zone h2 {
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            color: rgba(255,255,255,0.7);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .counter {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 700;
+            min-width: 28px;
+            text-align: center;
+            transition: all 0.5s ease;
+        }
+        .launched .counter { /* Contadores acesos no lançamento */
+            background-color: #f83d03;
+        }
+
+        /* Zona de Brasília (dividida) */
+        #zone-brasilia {
+            display: flex;
+            gap: 10px;
+            padding: 0;
+            border: none;
+            background: none;
+        }
+        #zone-brasilia .zone {
+            flex-grow: 1;
+        }
+        #zone-federal { width: 65%; }
+        #zone-senado { width: 35%; }
+
+        /* Slots de Pouso */
+        .slot-bay {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            padding-top: 10px;
+            min-height: 40px;
+        }
+        
+        .slot {
+            width: 80px;
+            height: 35px;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            
+            /* Nome (invisível) */
+            font-size: 10px;
+            font-weight: 700;
+            text-align: center;
+            line-height: 1.2;
+            color: #fff;
+            opacity: 0;
+            transition: opacity 0.5s ease 1.5s; /* Aparece 1.5s após o início do voo */
+        }
+        .slot.filled {
+            opacity: 1;
+            border-style: solid;
+            border-color: #f83d03;
+            background: rgba(248, 61, 3, 0.1);
+        }
+        /* Slots menores para o Senado */
+        #zone-senado .slot {
+            width: 100px;
+        }
+
+        /* Zona de Lançamento (Base) */
+        #zone-camara {
+            position: absolute;
+            bottom: 80px; /* Acima do botão */
+            left: 20px;
+            width: 560px;
+            z-index: 10;
+            border-top: 2px solid #f83d03; /* Laranja Jamildo */
+            border-radius: 12px 12px 0 0;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+        }
+        #zone-camara h2 {
+            justify-content: center;
+            color: #f83d03;
+            border: none;
+        }
+        #zone-camara .counter {
+             background: #f83d03;
+        }
+        /* Contador da câmara apaga no lançamento */
+        .launched #zone-camara .counter {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        #camara-bay {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            padding-top: 10px;
+        }
+
+        /* --- Foguete (Elemento Móvel) --- */
+        .rocket-wrapper {
+            position: relative; /* Posição inicial relativa */
+            width: 36px;
+            height: 50px;
+            z-index: 100; /* Fica na frente de tudo */
+            
+            /* Transição de voo */
+            transition: transform 2s cubic-bezier(0.6, 0.04, 0.98, 0.335), 
+                        opacity 0.5s 1.5s;
+            will-change: transform, opacity;
+        }
+        
+        .rocket-svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Cores do Foguete */
+        .rocket-body { fill: #E0E0E0; }
+        .rocket-fin, .rocket-nose { fill: #f83d03; }
+        .rocket-window { fill: #024796; }
+
+        /* Animações de Fogo e Fumaça */
+        .rocket-fire, .rocket-smoke {
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .rocket-fire {
+            width: 18px;
+            height: 25px;
+            background: linear-gradient(180deg, #f83d03, #ff8c00, transparent);
+            border-radius: 0 0 50% 50%;
+        }
+        .rocket-smoke {
+            width: 25px;
+            height: 25px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            filter: blur(8px);
+        }
+
+        /* Classe .launched (ativada via JS) */
+        .rocket-wrapper.launched {
+            opacity: 0; /* Foguete some ao "pousar" */
+        }
+        .rocket-wrapper.launched .rocket-fire {
+            opacity: 0.8;
+            animation: flicker 0.1s infinite alternate;
+        }
+        .rocket-wrapper.launched .rocket-smoke {
+            opacity: 0.3;
+            animation: puff 0.5s infinite;
+        }
+        
+        /* --- Animações Keyframes --- */
+        @keyframes flicker {
+            0% { transform: translateX(-50%) scale(1, 1); opacity: 0.8; }
+            100% { transform: translateX(-50%) scale(0.9, 1.1); opacity: 1; }
+        }
+        @keyframes puff {
+            0% { transform: translateX(-50%) scale(1); opacity: 0.3; }
+            100% { transform: translateX(-50%) scale(2); opacity: 0; }
+        }
+
+        /* --- Controles --- */
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+        }
+
+        .action-button {
+            background-color: #f83d03;
+            color: #ffffff;
+            border: 2px solid #fff;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(248, 61, 3, 0.4);
+        }
+        .action-button:hover {
+            background-color: #d83100;
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 6px 20px rgba(248, 61, 3, 0.6);
+        }
+        #reset-button {
+            display: none;
+            background-color: #555;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+        #reset-button:hover {
+            background-color: #777;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Contêiner principal 600x600 -->
+    <div class="infographic-wrapper" id="wrapper">
+        
+        <!-- Fundo de Estrelas (Palco Vivo) -->
+        <div id="stars-bg"></div>
+
+        <!-- Conteúdo principal -->
+        <div class="content" id="main-content">
+
+            <!-- Cabeçalho -->
+            <div class="header">
+                <div class="header-text">
+                    <h1>Jornada Política: Recife 2026</h1>
+                </div>
+                <img src="https://jamildo.com/media/uploads/brancologojamildo_6xe6mA0.png" 
+                     alt="Logo Jamildo" 
+                     class="logo-jamildo"
+                     onerror="this.src='https://placehold.co/130x40/010a1a/FFFFFF?text=Jamildo'; this.onerror=null;">
+            </div>
+
+            <!-- Zonas de Destino -->
+            <div class="destination-zones">
+                <!-- Zona Brasília (Federal + Senado) -->
+                <div id="zone-brasilia">
+                    <div class="zone" id="zone-federal">
+                        <h2>Destino: Dep. Federal <span class="counter" id="count-federal">0</span></h2>
+                        <div class="slot-bay" id="bay-federal">
+                            <!-- Slots serão preenchidos via JS -->
+                        </div>
+                    </div>
+                    <div class="zone" id="zone-senado">
+                        <h2>Senado <span class="counter" id="count-senado">0</span></h2>
+                        <div class="slot-bay" id="bay-senado">
+                            <!-- Slots serão preenchidos via JS -->
+                        </div>
+                    </div>
+                </div>
+                <!-- Zona Alepe -->
+                <div class="zone" id="zone-alepe">
+                    <h2>Destino: Dep. Estadual (Alepe) <span class="counter" id="count-alepe">0</span></h2>
+                    <div class="slot-bay" id="bay-alepe">
+                         <!-- Slots serão preenchidos via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Zona de Lançamento (Câmara) -->
+            <div class="zone" id="zone-camara">
+                <h2>Plataforma: Câmara do Recife <span class="counter" id="count-camara">11</span></h2>
+                <div id="camara-bay">
+                    <!-- Foguetes serão preenchidos via JS -->
+                </div>
+            </div>
+
+
+        </div> <!-- Fim .content -->
+
+        <!-- Controles -->
+        <div class="controls">
+            <button id="launch-button" class="action-button">Iniciar Jornada 2026</button>
+            <button id="reset-button" class="action-button">Recomeçar</button>
+        </div>
+
+    </div> <!-- Fim .infographic-wrapper -->
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Configuração dos Dados ---
+            const vereadores = [
+                // Alepe (6)
+                { nome: 'Davi Muniz', destino: 'alepe' },
+                { nome: 'Fred Ferreira', destino: 'alepe' },
+                { nome: 'Gilson Filho', destino: 'alepe' },
+                { nome: 'Hélio Guabiraba', destino: 'alepe' },
+                { nome: 'Romerinho Jatobá', destino: 'alepe' },
+                { nome: 'Samuel Salazar', destino: 'alepe' },
+                // Federal (4)
+                { nome: 'Eduardo Moura', destino: 'federal' },
+                { nome: 'Kari Santos', destino: 'federal' },
+                { nome: 'Liana Cirne', destino: 'federal' },
+                { nome: 'Thiago Medina', destino: 'federal' },
+                // Senado (1)
+                { nome: 'Jô Cavalcanti', destino: 'senado' }
+            ];
+
+            // --- Seleção de Elementos ---
+            const wrapper = document.getElementById('wrapper');
+            const starsBg = document.getElementById('stars-bg');
+            const launchButton = document.getElementById('launch-button');
+            const resetButton = document.getElementById('reset-button');
+            const mainContent = document.getElementById('main-content');
+            
+            const bays = {
+                camara: document.getElementById('camara-bay'),
+                alepe: document.getElementById('bay-alepe'),
+                federal: document.getElementById('bay-federal'),
+                senado: document.getElementById('bay-senado')
+            };
+            
+            const counters = {
+                camara: document.getElementById('count-camara'),
+                alepe: document.getElementById('count-alepe'),
+                federal: document.getElementById('count-federal'),
+                senado: document.getElementById('count-senado')
+            };
+
+            let stars = [];
+            let isLaunched = false;
+            let animationFrameId;
+
+            // --- Palco Vivo (requestAnimationFrame) ---
+            function createStars() {
+                starsBg.innerHTML = '';
+                stars = [];
+                for (let i = 0; i < 100; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    const size = Math.random() * 3 + 1;
+                    star.style.width = `${size}px`;
+                    star.style.height = `${size}px`;
+                    star.style.left = `${Math.random() * 100}%`;
+                    star.style.top = `${Math.random() * 100}%`;
+                    const speed = Math.random() * 0.5 + 0.1;
+                    star.style.opacity = `${Math.random() * 0.5 + 0.5}`;
+                    starsBg.appendChild(star);
+                    stars.push({ el: star, speed: speed, initialY: star.offsetTop });
+                }
+            }
+
+            function animateStars() {
+                const speedMultiplier = isLaunched ? 6 : 1;
+                stars.forEach(star => {
+                    let newY = (star.el.offsetTop + star.speed * speedMultiplier);
+                    if (newY > 600) newY = -5;
+                    star.el.style.transform = `translateY(${newY - star.initialY}px)`;
+                });
+                animationFrameId = requestAnimationFrame(animateStars);
+            }
+
+            // --- Funções Auxiliares ---
+            function animateCounter(element, start, end, duration = 1500) {
+                let startTime = null;
+                const step = (timestamp) => {
+                    if (!startTime) startTime = timestamp;
+                    const progress = Math.min((timestamp - startTime) / duration, 1);
+                    const currentCount = Math.floor(progress * (end - start) + start);
+                    element.textContent = currentCount;
+                    if (progress < 1) window.requestAnimationFrame(step);
+                };
+                window.requestAnimationFrame(step);
+            }
+
+            // --- Função de Setup (Criar Foguetes e Slots) ---
+            function setupInfographic() {
+                // Limpa baías
+                Object.values(bays).forEach(bay => bay.innerHTML = '');
+
+                vereadores.forEach(vereador => {
+                    // 1. Criar o Foguete na Câmara
+                    const rocket = document.createElement('div');
+                    rocket.className = 'rocket-wrapper';
+                    // Armazena dados no foguete
+                    rocket.dataset.nome = vereador.nome;
+                    rocket.dataset.destino = vereador.destino;
+                    rocket.innerHTML = `
+                        <svg class="rocket-svg" viewBox="0 0 100 175">
+                            <path class="rocket-body" d="M75 175H25C11.19 175 0 163.81 0 150V50C0 36.19 11.19 25 25 25H75C88.81 25 100 36.19 100 50V150C100 163.81 88.81 175 75 175Z"/>
+                            <path class="rocket-nose" d="M75 25H25C11.19 25 0 36.19 0 50V50C0 22.39 22.39 0 50 0S100 22.39 100 50V50C100 36.19 88.81 25 75 25Z"/>
+                            <circle class="rocket-window" cx="50" cy="75" r="20"/>
+                            <path class="rocket-fin" d="M0 150V100C0 90 10 90 10 100V150C10 163.81 0 175 0 175H0Z"/>
+                            <path class="rocket-fin" d="M100 150V100C100 90 90 90 90 100V150C90 163.81 100 175 100 175H100Z"/>
+                        </svg>
+                        <div class="rocket-fire"></div>
+                        <div class="rocket-smoke"></div>
+                    `;
+                    bays.camara.appendChild(rocket);
+
+                    // 2. Criar o Slot de Pouso no Destino
+                    const slot = document.createElement('div');
+                    slot.className = 'slot';
+                    slot.dataset.slotNome = vereador.nome; // Linka o slot ao nome
+                    slot.textContent = vereador.nome; // Coloca o nome (invisível)
+                    bays[vereador.destino].appendChild(slot);
+                });
+            }
+            
+            // --- Funções Principais de Animação ---
+            function launchJourneys() {
+                isLaunched = true;
+                launchButton.style.display = 'none';
+                resetButton.style.display = 'block';
+                mainContent.classList.add('launched');
+
+                const allRockets = document.querySelectorAll('.rocket-wrapper');
+                const wrapperRect = wrapper.getBoundingClientRect();
+
+                allRockets.forEach(rocket => {
+                    const nome = rocket.dataset.nome;
+                    const slot = document.querySelector(`.slot[data-slot-nome="${nome}"]`);
+                    
+                    if (!slot) return;
+
+                    const startRect = rocket.getBoundingClientRect();
+                    const endRect = slot.getBoundingClientRect();
+
+                    // Calcula o delta (diferença) para o transform
+                    const deltaX = (endRect.left + endRect.width / 2) - (startRect.left + startRect.width / 2);
+                    const deltaY = (endRect.top + endRect.height / 2) - (startRect.top + startRect.height / 2);
+
+                    // Aplica a classe de "ignição"
+                    rocket.classList.add('launched');
+                    
+                    // Aplica o transform para o voo
+                    rocket.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(0.5)`; // Voa e encolhe
+
+                    // Ativa o slot de pouso (o nome aparece)
+                    setTimeout(() => {
+                        slot.classList.add('filled');
+                    }, 1800); // 1.8s
+                });
+
+                // Anima os contadores
+                setTimeout(() => {
+                    animateCounter(counters.camara, 11, 0, 1500);
+                    animateCounter(counters.alepe, 0, 6, 1500);
+                    animateCounter(counters.federal, 0, 4, 1500);
+                    animateCounter(counters.senado, 0, 1, 1500);
+                }, 500);
+            }
+
+            function resetInfographic() {
+                isLaunched = false;
+                launchButton.style.display = 'block';
+                resetButton.style.display = 'none';
+                mainContent.classList.remove('launched');
+                
+                // Recria os foguetes e slots
+                setupInfographic();
+
+                // Reseta os contadores
+                animateCounter(counters.camara, 0, 11, 1000);
+                animateCounter(counters.alepe, 6, 0, 1000);
+                animateCounter(counters.federal, 4, 0, 1000);
+                animateCounter(counters.senado, 1, 0, 1000);
+            }
+
+            // --- Inicialização ---
+            setupInfographic(); // Cria os elementos
+            createStars();
+            animateStars(); // Inicia o loop de animação
+            
+            launchButton.addEventListener('click', launchJourneys);
+            resetButton.addEventListener('click', resetInfographic);
+        });
+    </script>
+
+</body>
+</html>
+
